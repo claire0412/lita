@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Lita</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        /* Gaya Dasar */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Video Background */
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: -1;
+        }
+
+        /* Box Utama (900px x 90vh) */
+        .box-container {
+            background-color: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            width: 900px;
+            height: 90vh;
+            max-width: 95vw;
+            padding: 60px 30px; 
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            z-index: 1;
+            overflow-y: auto; 
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        /* --- TAMBAHAN: ANIMASI HATI MENGAMBANG --- */
+        #hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Agar hati tidak mengganggu saat klik tombol */
+            z-index: 0; /* Di belakang konten utama */
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -20px;
+            color: rgba(255, 107, 129, 0.4); /* Pink sedikit transparan */
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-95vh) translateX(30px) scale(1.5); /* Hati naik dan sedikit geser kanan */
+                opacity: 0; /* Menghilang sebelum sampai ujung atas */
+            }
+        }
+        /* ----------------------------------------- */
+
+        /* Judul Slide Tegak Bersambung */
+        .slide-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 55px; 
+            color: #780000; 
+            margin-bottom: 20px;
+            font-weight: bold; 
+        }
+
+        /* --- TAMPILAN LOGIN & KEYPAD --- */
+        #login-screen {
+            display: block;
+            margin: auto;
+            width: 100%;
+            position: relative;
+            z-index: 2; /* Di atas animasi hati */
+        }
+        #login-screen h2 { color: #333; margin-top: 0; }
+        
+        #login-screen input {
+            width: 70%;
+            max-width: 200px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #ff6b81;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 24px;
+            letter-spacing: 5px;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #333;
+            cursor: default; 
+        }
+
+        /* Desain Tombol Angka */
+        .keypad-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 250px;
+            margin: 15px auto 25px auto;
+        }
+        .key-btn {
+            background-color: rgba(255, 255, 255, 0.6);
+            border: 2px solid #ff6b81;
+            color: #333;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 15px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .key-btn:active, .key-btn:hover {
+            background-color: #ff6b81;
+            color: white;
+        }
+        .action-btn {
+            background-color: rgba(200, 200, 200, 0.5);
+            border-color: #999;
+            color: #333;
+        }
+        .action-btn:active, .action-btn:hover {
+            background-color: #999;
+            color: white;
+        }
+
+        #login-screen button#btn-buka {
+            padding: 15px 30px;
+            background-color: #ff6b81;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            width: 80%;
+            max-width: 250px;
+            box-shadow: 0 4px 10px rgba(255, 107, 129, 0.4);
+            transition: 0.3s;
+        }
+        #login-screen button#btn-buka:hover {
+            background-color: #ff4762;
+        }
+
+        /* --- TAMPILAN UTAMA (SLIDER) --- */
+        #main-content {
+            display: none;
+            width: 100%;
+            position: relative;
+            z-index: 2; /* Di atas animasi hati */
+        }
+        
+        .slide {
+            display: none;
+            animation: normalFade 0.8s ease;
+        }
+        
+        .slide.active {
+            display: block;
+        }
+
+        /* Efek Redup Muncul Khusus Slide 2 */
+        .effect-redup {
+            animation: redupFade 2s ease-in-out !important;
+        }
+
+        @keyframes normalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes redupFade {
+            0% { opacity: 0; filter: brightness(0); }
+            50% { opacity: 0.5; filter: brightness(0.5); }
+            100% { opacity: 1; filter: brightness(1); }
+        }
+
+        /* Gaya Foto Utama (600x800) */
+        .slide img.main-photo {
+            width: 600px;
+            height: 800px;
+            max-width: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Grid Foto Slide 4 (25 Foto) */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 25px auto;
+        }
+        
+        /* Efek kursor dan zoom saat foto grid disorot */
+        .photo-grid img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer; 
+            transition: transform 0.3s ease;
+        }
+        .photo-grid img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Gaya Teks */
+        .slide p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 17px;
+            text-align: center;
+            margin: 0 auto 30px auto;
+            max-width: 85%;
+            white-space: pre-line; 
+            font-weight: 500;
+        }
+
+        /* Navigasi */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .nav-buttons button {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Musik Button */
+        .audio-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 200px;
+            margin-bottom: 50px;
+        }
+
+        /* --- TAMPILAN MODAL (FOTO FOKUS) --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 100; 
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.9); 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.3s ease;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 70vh;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            object-fit: contain;
+        }
+
+        #modal-caption {
+            margin-top: 20px;
+            color: white;
+            font-size: 18px;
+            font-style: italic;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: white;
+            font-size: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #ff6b81;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="photo-modal" class="modal">
+        <span class="close-modal" onclick="tutupModal()">&times;</span>
+        <img class="modal-content" id="modal-img">
+        <div id="modal-caption"></div>
+    </div>
+
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="senja.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    <div class="box-container">
+        
+        <!-- Wadah untuk animasi hati kecil -->
+        <div id="hearts-container"></div>
+
+        <div id="login-screen">
+            <h2>Halaman Rahasia</h2>
+            <p style="margin-bottom: 5px;">Masukkan Password</p>
+            
+            <input type="password" id="password" placeholder="••••" readonly>
+            
+            <div class="keypad-container">
+                <button class="key-btn" onclick="tekanAngka('1')">1</button>
+                <button class="key-btn" onclick="tekanAngka('2')">2</button>
+                <button class="key-btn" onclick="tekanAngka('3')">3</button>
+                <button class="key-btn" onclick="tekanAngka('4')">4</button>
+                <button class="key-btn" onclick="tekanAngka('5')">5</button>
+                <button class="key-btn" onclick="tekanAngka('6')">6</button>
+                <button class="key-btn" onclick="tekanAngka('7')">7</button>
+                <button class="key-btn" onclick="tekanAngka('8')">8</button>
+                <button class="key-btn" onclick="tekanAngka('9')">9</button>
+                <button class="key-btn action-btn" onclick="hapusAngka()">⌫</button>
+                <button class="key-btn" onclick="tekanAngka('0')">0</button>
+                <button class="key-btn action-btn" onclick="hapusSemua()">C</button>
+            </div>
+
+            <button id="btn-buka" onclick="cekPassword()">Buka Sekarang</button>
+            <p style="font-size: 12px; color: #555; margin-top: 15px;">Hint: Tanggal & bulan jadian</p>
+        </div>
+
+        <div id="main-content">
+            
+            <audio id="bg-music" loop>
+                <source src="lagu untuk lita.mp3" type="audio/mpeg">
+            </audio>
+
+            <div class="slide active">
+                <div class="slide-title">Harapan</div>
+                <img src="lita.jpg" class="main-photo" alt="Foto 1">
+                <p>"Bersamamu adalah titik balik yang benar-benar mengubah hidupku, dan aku merasa menjadi orang paling beruntung karena takdir mempertemukan kita. Bersamamu, aku belajar bagaimana meluapkan emosi dengan tenang dan merasakan kenyamanan yang luar biasa saat berada di samping seseorang. Kamu bagaikan senja yang sangat indah; hadirmu menenangkan kegelisahan dan memberi warna yang begitu damai di penghujung hari, membuat segalanya terasa jauh lebih baik hanya dengan kehadiranmu."</p>
+            </div>
+
+            <div class="slide">
+                <div class="slide-title">Senyuman Manismu</div>
+                <img src="senyummu.jpg" class="main-photo" alt="Foto 2">
+                <p>"Aku tersipu, saat sebuah senyum kecil terbit di bibirmu.
+                    Mataku terpaku, seolah dunia berhenti hanya untuk menatapmu.
+                    Di dada, ada sesuatu yang bergejolak aku tak tahu namanya, tapi rasanya begitu hangat dan lembut, seperti mentari yang menyentuh pagi.
+                    Mulutku ingin ikut tersenyum, membalas keindahan sederhana itu, karena di balik senyummu, aku menemukan alasan untuk bahagia."</p>
+            </div>
+
+            <div class="slide">
+                <div class="slide-title">Tidak Menyangka Bertemu Kamu</div>
+                <img src="hadirmu.jpg" class="main-photo" alt="Foto 3">
+                <p>"aku menemukanmu seperti pulau yang tak pernah tercatat di peta perjalanan panjangku-bukan karena kau tersembunyi, melainkan karena aku belum cukup berani untuk percaya bahwa keajaiban itu nyata.
+                    kau datang tanpa denting pengumuman, tanpa gemuruh badai, hanya dengan senyap yang tiba-tiba terasa seperti rumah.
+                    sebelumnya, aku hanyalah pelaut yang terlalu akrab dengan sepi. kuberi nama setiap gelombang agar tak merasa sendiri, namun tak satu pun memanggilku dengan suara selembut caramu.
+                    di matamu, aku melihat matahari terbit yang tak menyilaukan, hanya menghangatkan-perlahan, seperti doa yang tak pernah putus.
+                    kau adalah daratan yang tak menuntutku menjadi siapa-siapa, namun justru membuatku ingin menjadi versi terbaik dari diriku sendiri.
+                    aku menemukanmu di antara jarak dan kemungkinan, di sela-sela ragu yang nyaris kupilih sebagai takdir.
+                    dan sejak itu, aku tak lagi takut tersesat, karena bahkan jika dunia berubah menjadi lautan lagi, aku tahu-namamu adalah arah yang selalu menuntunku pulang."</p>
+            </div>
+
+            <div class="slide">
+                <div class="slide-title">Moment Bersama</div>
+                <div class="photo-grid">
+                    <img src="momen1.jpg" alt="Momen 1" onclick="bukaModal(this.src, 'aku suka pas foto moment ini')">
+                    <img src="momen2.jpg" alt="Momen 2" onclick="bukaModal(this.src, 'kamu lucu')">
+                    <img src="momen3.jpg" alt="Momen 3" onclick="bukaModal(this.src, 'pura pura fokus hahaha')">
+                    <img src="momen4.jpg" alt="Momen 4" onclick="bukaModal(this.src, 'sebelum bersedih bersama menonton film')">
+                    <img src="momen5.jpg" alt="Momen 5" onclick="bukaModal(this.src, 'berulang kali melihat foto ini aku teringat aku ingin menembak mu cepat namun belom siap')">
+                    <img src="momen6.jpg" alt="Momen 6" onclick="bukaModal(this.src, 'xixixi')">
+                    <img src="momen7.jpg" alt="Momen 7" onclick="bukaModal(this.src, 'suka kalo kamu menyender ke samping ku')">
+                    <img src="momen8.jpg" alt="Momen 8" onclick="bukaModal(this.src, 'canda tawa bersama')">
+                    <img src="momen9.jpg" alt="Momen 9" onclick="bukaModal(this.src, 'aku harap kita bisa seperti ini selamanya')">
+                    <img src="momen10.jpg" alt="Momen 10" onclick="bukaModal(this.src, 'masih teringat di gogo akku masih deg deg an setelah mengungkapkan perasaan, tidak espek kamu mau menjadi pacarku')">
+                    <img src="momen11.jpg" alt="Momen 11" onclick="bukaModal(this.src, 'setelah kita berbicara kekurangan kita... kita ketawa ketawa wkwkwkwk')">
+                    <img src="momen12.jpg" alt="Momen 12" onclick="bukaModal(this.src, 'foto pemberian mu yang paling aku kenang dan berharga bagi ku selamanya')">
+                    <img src="momen13.jpg" alt="Momen 13" onclick="bukaModal(this.src, 'healing setelah mumet belajar karena gk mood')">
+                    <img src="momen14.jpg" alt="Momen 14" onclick="bukaModal(this.src, 'keliling di living world hahahaha')">
+                    <img src="momen15.jpg" alt="Momen 15" onclick="bukaModal(this.src, 'i studio, kamu cantik dan menawan')">
+                    <img src="momen16.jpg" alt="Momen 16" onclick="bukaModal(this.src, 'habis main di timezone wkwkwkw mayan')">
+                    <img src="momen17.jpg" alt="Momen 17" onclick="bukaModal(this.src, 'ikut expo hihihihi')">
+                    <img src="momen18.jpg" alt="Momen 18" onclick="bukaModal(this.src, 'foto bareng di stuio, kamu cantik banget')">
+                </div>
+                <p>Kumpulan kenangan kecil yang ingin terus aku simpan selamanya.</p>
+            </div>
+
+            <div class="slide">
+                <div class="slide-title">Terima Kasih</div>
+                <img src="desain 1.jpg" class="main-photo" alt="Foto Terakhir">
+                <p>Jika Tuhan mengizinkan, aku ingin mencintaimu di setiap waktu yang Dia berikan. Aku harap semoga Tuhan memberkati cinta kita dan menyatukan kita selamanya. Jika takdir membawa kita bersama, aku akan menjaga cintamu dengan segenap jiwaku. Hanya Tuhan yang tahu akhir dari cerita cinta kita, tapi aku berharap itu bahagia. Biarlah Tuhan yang menuntun langkah kita menuju cinta yang sejati.</p>
+                <img src="p1.jpg" class="main-photo">
+                <p>"Apapun yang terjadi di masa depan, ingatlah bahwa ada hati yang selalu memilihmu setiap hari." 
+                    I love you, Lita.</p>
+            </div>
+
+            <div class="nav-buttons">
+                <button id="btn-prev" onclick="ubahSlide(-1)">❮ Sebelumnya</button>
+                <button id="btn-next" onclick="ubahSlide(1)">Selanjutnya ❯</button>
+            </div>
+
+            <button class="audio-btn" id="play-pause-btn" onclick="toggleAudio()">⏸ Pause Lagu</button>
+
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIKA ANIMASI HATI KECIL MENGAMBANG ---
+        function createHeart() {
+            const container = document.getElementById("hearts-container");
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerHTML = "❤";
+            
+            // Posisi horizontal acak
+            heart.style.left = Math.random() * 100 + "%";
+            
+            // Ukuran acak (antara 10px sampai 25px)
+            heart.style.fontSize = Math.random() * 15 + 10 + "px";
+            
+            // Durasi animasi acak (antara 4 sampai 7 detik) biar tidak seragam
+            const duration = Math.random() * 3 + 4;
+            heart.style.animationDuration = duration + "s";
+            
+            container.appendChild(heart);
+            
+            // Hapus hati dari HTML setelah animasinya selesai
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+        
+        // Buat hati baru setiap 300 milidetik
+        setInterval(createHeart, 300);
+
+
+        // --- LOGIKA KEYPAD & PASSWORD ---
+        const inputPassword = document.getElementById("password");
+
+        function tekanAngka(angka) {
+            if(inputPassword.value.length < 10) {
+                inputPassword.value += angka;
+            }
+        }
+
+        function hapusAngka() {
+            inputPassword.value = inputPassword.value.slice(0, -1);
+        }
+
+        function hapusSemua() {
+            inputPassword.value = "";
+        }
+
+        function cekPassword() {
+            if(inputPassword.value === "0404") {
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("main-content").style.display = "block";
+                document.getElementById("bg-music").play();
+                aturTombol();
+            } else {
+                alert("Passwordnya salah sayang...");
+                hapusSemua(); 
+            }
+        }
+
+        // --- LOGIKA SLIDER (GESER SLIDE) ---
+        let slideSekarang = 0;
+        const slides = document.querySelectorAll(".slide");
+
+        function ubahSlide(arah) {
+            slides[slideSekarang].classList.remove("active");
+            slides[slideSekarang].classList.remove("effect-redup"); 
+
+            slideSekarang += arah;
+            
+            if (slideSekarang === 1) {
+                slides[slideSekarang].classList.add("effect-redup");
+            }
+
+            slides[slideSekarang].classList.add("active");
+            document.querySelector('.box-container').scrollTop = 0;
+            
+            aturTombol();
+        }
+
+        function aturTombol() {
+            const btnPrev = document.getElementById("btn-prev");
+            const btnNext = document.getElementById("btn-next");
+
+            btnPrev.style.visibility = (slideSekarang === 0) ? "hidden" : "visible";
+            btnNext.style.visibility = (slideSekarang === slides.length - 1) ? "hidden" : "visible";
+        }
+
+        // --- LOGIKA MUSIK ---
+        const musik = document.getElementById("bg-music");
+        const tombolMusik = document.getElementById("play-pause-btn");
+
+        function toggleAudio() {
+            if (musik.paused) {
+                musik.play();
+                tombolMusik.innerText = "⏸ Pause Lagu";
+            } else {
+                musik.pause();
+                tombolMusik.innerText = "▶ Play Lagu";
+            }
+        }
+
+        // --- FUNGSI UNTUK MODAL FOTO ---
+        function bukaModal(srcFoto, teksFoto) {
+            const modal = document.getElementById("photo-modal");
+            const modalImg = document.getElementById("modal-img");
+            const modalCaption = document.getElementById("modal-caption");
+
+            modal.style.display = "flex"; 
+            modalImg.src = srcFoto; 
+            modalCaption.innerText = teksFoto; 
+        }
+
+        function tutupModal() {
+            document.getElementById("photo-modal").style.display = "none"; 
+        }
+    </script>
+</body>
+</html>
